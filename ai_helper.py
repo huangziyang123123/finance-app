@@ -1,17 +1,16 @@
 import requests
+import streamlit as st
 
 def get_ai_advice(consumption_data, style="毒舌犀利"):
     """
     调用大模型 API 生成财务建议
     """
-    
-    # 请使用者在此处填入自己申请的智谱 API Key，保证个人使用
-    api_key = "请在这里填入您的API-key"
-    
-    # 防止使用者忘记填 Key 导致报错
-    if "请在此处替换" in api_key:
-        return "⚠️ 提示：请先在 ai_helper.py 中填入你的智谱 API Key 才能使用智能点评功能哦！"
-    
+    # 从Streamlit Secrets读取密钥（线上后台、本地secrets.toml都兼容）
+    try:
+        api_key = st.secrets["ZHIPU_API_KEY"]
+    except KeyError:
+        return "⚠️ 提示：请在Streamlit Secrets配置 ZHIPU_API_KEY 智谱密钥！"
+
     url = "https://open.bigmodel.cn/api/paas/v4/chat/completions"
     
     headers = {
@@ -26,7 +25,6 @@ def get_ai_advice(consumption_data, style="毒舌犀利"):
             {"role": "user", "content": prompt}
         ]
     }
-
     # 开始是请求与解析
     try:
         # 1. 对服务器发送请求
